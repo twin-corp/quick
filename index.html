@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
+/* ================= ДИЗАЙН ОТ КЛОДА (НЕ ТРОНУТ) ================= */
 :root{--bg:#000;--s1:#1a1a1c;--s2:#2b2b2e;--line:rgba(255,255,255,.08);--tx:#fff;--mu:#8e8e93;--in:#232325;--dg:#ff453a;--ac:#ff5a52;--out:#8f1d1d;--nc:#4fd1c5;--r:17px;--fs:14px;--ease:cubic-bezier(.32,.72,0,1);--sh:0 10px 40px rgba(0,0,0,.5)}
 [data-theme=light]{--bg:#f2f2f7;--s1:#fff;--s2:#e8e8ed;--line:rgba(0,0,0,.08);--tx:#000;--mu:#6e6e73;--in:#fff;--sh:0 10px 40px rgba(0,0,0,.15)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -45,8 +46,8 @@ h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .empty{text-align:center;color:var(--mu);padding:60px 30px;line-height:1.5}
 .empty b{display:block;color:var(--tx);font-size:1.05rem;margin-bottom:4px}.empty .btn{margin-top:18px}
-.nav{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);height:64px;border-radius:26px;background:var(--s1);box-shadow:var(--sh);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;z-index:3}
-.nav i{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:20px;background:var(--s2);transition:transform .55s var(--ease)}
+.nav{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);height:64px;border-radius:26px;background:var(--s1);box-shadow:var(--sh);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;z-index:3}
+.nav i{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:20px;background:var(--s2);transition:transform .55s var(--ease)}
 .nav button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.68rem;font-weight:700;color:var(--mu);transition:color .3s}
 .nav button.on{color:var(--ac)}.nav svg{width:21px;height:21px}
 .hd{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;background:var(--bg);z-index:2}
@@ -149,24 +150,35 @@ h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
    <label class="search"><span data-ic="search"></span><input id="q" type="search" placeholder="Поиск по чатам" oninput="renderChats()"></label>
    <div class="scroll" id="list"></div>
   </section>
+  
   <section class="tab" id="t-contacts">
    <div class="top"><h1>Контакты</h1><button class="ib ac" onclick="newChat()" data-ic="plus"></button></div>
    <div class="scroll" id="clist"></div>
   </section>
+  
+  <section class="tab" id="t-settings">
+   <div class="top"><h1>Настройки</h1></div>
+   <div class="scroll">
+     <div class="grp" style="margin-top:10px">
+       <button class="it" onclick="openSet()"><span data-ic="palette"></span>Настройки чатов</button>
+       <button class="it" onclick="toggleOnline()"><span data-ic="eye"></span>Показывать время в сети<i class="sw" id="swO"></i></button>
+       <button class="it" onclick="toggleTheme()"><span data-ic="sun"></span>Сменить тему</button>
+     </div>
+     <div class="grp"><button class="it dg" onclick="logout()"><span data-ic="logout"></span>Выйти из аккаунта</button></div>
+   </div>
+  </section>
+
   <section class="tab" id="t-me">
    <div class="top"><h1>Профиль</h1></div>
    <div class="scroll">
     <div class="hero"><div id="mav"></div><b id="mn"></b><span id="mu"></span><p class="bio" id="mb"></p><button class="btn" style="margin-top:16px" onclick="editMe()">Изменить профиль</button></div>
-    <div class="grp" style="margin-top:22px">
-     <button class="it" onclick="openSet()"><span data-ic="chat"></span>Настройки чатов</button>
-     <button class="it" onclick="toggleOnline()"><span data-ic="eye"></span>Показывать время в сети<i class="sw" id="swO"></i></button>
-    </div>
-    <div class="grp"><button class="it dg" onclick="logout()"><span data-ic="logout"></span>Выйти из аккаунта</button></div>
    </div>
   </section>
+  
   <nav class="nav"><i></i>
    <button class="on" onclick="tab('chats')"><span data-ic="chat"></span>Чаты</button>
    <button onclick="tab('contacts')"><span data-ic="users"></span>Контакты</button>
+   <button onclick="tab('settings')"><span data-ic="sun"></span>Настройки</button>
    <button onclick="tab('me')"><span data-ic="user"></span>Профиль</button>
   </nav>
  </div>
@@ -276,7 +288,7 @@ const status=c=>S.showOnline&&c.status==='online'?'в сети':'был(а) не
 const prev=c=>{const m=lastM(c);if(!m)return c.last||'Нет сообщений';return m.gift||m.isGift?'🎁 Подарок':m.media?(m.media.type==='video'?'🎥 Видео':'📷 Фото'):m.text};
 
 /* ---------- экраны ---------- */
-const TABS=['chats','contacts','me'];
+const TABS=['chats','contacts','settings','me'];
 function tab(n){const i=TABS.indexOf(n);$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+n));$$('.nav button').forEach((b,j)=>b.classList.toggle('on',j===i));$('.nav i').style.transform=`translateX(${i*100}%)`;if(n==='contacts')renderContacts()}
 function renderChats(a){
  const q=$('#q').value.trim().toLowerCase();
