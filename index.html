@@ -139,14 +139,6 @@ h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
 #auth img{width:112px;height:112px;border-radius:30px;animation:pop .9s var(--ease) both}
 .g_id_signin{display:flex;justify-content:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
-/* Экран звонка */
-#callScreen{position:absolute;inset:0;background:#000;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .4s}
-#callScreen.hide{display:none!important}
-#callScreen .call-av{width:120px;height:120px;font-size:3rem;margin-bottom:20px;box-shadow:0 0 0 4px rgba(255,255,255,.1)}
-#callScreen .call-name{font-size:1.5rem;font-weight:800;margin-bottom:8px}
-#callScreen .call-status{color:var(--mu);margin-bottom:50px;font-size:1rem}
-#callScreen .call-btn{width:68px;height:68px;border-radius:50%;background:var(--dg);display:grid;place-items:center;font-size:1.6rem;color:#fff;box-shadow:0 0 0 6px rgba(255,69,58,.2)}
 </style>
 </head>
 <body>
@@ -221,14 +213,6 @@ h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
   <div class="g_id_signin" id="g_id_signin_container"></div>
   <small id="gh" class="hide" style="color:var(--mu);max-width:260px;line-height:1.4">Вход через Google недоступен в этом окне. Откройте приложение на вашем сайте.</small>
  </div>
-
- <!-- Экран звонка -->
- <div id="callScreen" class="hide">
-  <div class="av call-av" id="callAv">R</div>
-  <div class="call-name" id="callName">Redwood</div>
-  <div class="call-status" id="callStatus">Вызов...</div>
-  <button class="call-btn" onclick="endCall()">📞</button>
- </div>
 </div>
 
 <script>
@@ -265,6 +249,7 @@ const NC=['#4fd1c5','#ff9f43','#ffd23f','#3ddc84','#4aa3ff','#a98bff','#ff6fae',
 const BOT=['Ок, понял 👍','Класс!','Давай позже обсудим','Хорошо, договорились','Ха-ха, это сильно 😄','Сейчас посмотрю'];
 const EM='😀 😂 🥰 😎 😭 🤔 👍 🔥 ❤️ 🎉 🙈 🤯 🥳 😴 🤝 👀 🤡 👻 💀 🙏 💪 ✨ 💯 🚀'.split(' ');
 
+/* ---------- рисунки обоев (как в Telegram) ---------- */
 const IC={heart:"M0 10C-14 0-12-10-6-10C-2-10 0-7 0-5C0-7 2-10 6-10C12-10 14 0 0 10Z",star:"M0-12L3.5-4L12-3.5L5.5 2.5L7.5 11L0 6.5L-7.5 11L-5.5 2.5L-12-3.5L-3.5-4Z",cloud:"M-9 7H8a5 5 0 0 0 .5-10 8 8 0 0 0-15 1A5.5 5.5 0 0 0-9 7Z",bolt:"M3-13L-8 2H0L-3 13L9-3H1Z",note:"M-3 8V-9L8-11V6M-3 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",cup:"M-9-6H7V4a6 6 0 0 1-6 6H-3a6 6 0 0 1-6-6ZM7-4h3a3 3 0 0 1 0 7H7M-4-11v3M1-11v3",cone:"M-7-2a7 7 0 0 1 14 0ZM-7-2L0 12 7-2",gift:"M-10-2H10V11H-10ZM-11-8H11V-2H-11ZM0-8V11M0-8C-8-8-8-14-3-13 0-12 0-8 0-8M0-8C8-8 8-14 3-13 0-12 0-8 0-8",moon:"M8 8A10 10 0 1 1-2-10 8 8 0 0 0 8 8Z",smile:"M0 11A11 11 0 1 0 0-11 11 11 0 0 0 0 11zM-4-3v1M4-3v1M-5 3a6 4 0 0 0 10 0",planet:"M0 7a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM-14 4A16 5-20 0 0 14-4",gem:"M-8-8H8L12-2 0 12-12-2ZM-12-2H12"};
 const PL={
  doodle:[['heart',32,32,-15],['star',108,28,10],['cup',180,40,8],['note',55,104,12],['cone',130,100,-12],['cloud',188,112,0],['gift',32,176,-8],['moon',100,176,15],['smile',166,180,-10]],
@@ -325,10 +310,12 @@ function msgs(fresh){
   const g=m.gift||(m.isGift&&m.text.split(': ')[1]);
   const q=m.reply?(typeof m.reply==='string'?{n:'',t:m.reply}:m.reply):null;
   const md=m.media?(m.media.type==='video'?`<video src="${m.media.url}" controls playsinline></video>`:`<img src="${m.media.url}" alt="">`):'';
-  return `<div class="w ${m.from}"><div class="m${fresh&&i===l.length-1?' new':''}" onclick="msgMenu(event,${i})">${q?`<div class="rq">${q.n?`<b>${esc(q.n)}</b>`:''}${esc(q.t)}</div>`:''}${md}${g?`<div class="gift">${g}</div>`:esc(m.text)}<span class="tm">${m.time||''}${m.from==='out'?ic('check2'):''}</span></div></div>`}).join('')
+  return `<div class="w ${m.from}"><div class="m${fresh&&i===l.length-1?' new':''}" oncontextmenu="msgMenu(event,${i})" ontouchstart="touchMsg(event,${i})">${q?`<div class="rq">${q.n?`<b>${esc(q.n)}</b>`:''}${esc(q.t)}</div>`:''}${md}${g?`<div class="gift">${g}</div>`:esc(m.text)}<span class="tm">${m.time||''}${m.from==='out'?ic('check2'):''}</span></div></div>`}).join('')
   :`<div class="empty"><b>Напишите первым</b>Сообщения появятся здесь</div>`;
  const b=$('#msgs');b.scrollTo({top:b.scrollHeight,behavior:fresh?'smooth':'auto'});
 }
+let touchT;
+function touchMsg(e,i){touchT=setTimeout(()=>{msgMenu(e,i)},500)}
 function push(m,id=S.active){(S.msgs[id]=S.msgs[id]||[]).push({...m,time:now(),ts:Date.now()});save();if(id===S.active)msgs(true)}
 function send(media){
  const c=chat(),i=$('#inp'),t=i.value.trim();
@@ -346,7 +333,10 @@ function botReply(c){
  },1500)},600);
 }
 function save(){(put('quick_msgs',S.msgs)&put('quick_chats',S.chats.map(({typing,...c})=>c)))||toast('Память заполнена — удалите старые медиа')}
+
+/* ---------- МЕНЮ ДЕЙСТВИЙ ---------- */
 function msgMenu(e,i){
+ if(touchT)clearTimeout(touchT);
  const m=S.msgs[S.active][i],txt=m.text&&!m.isGift;
  menu(e,[
   ['reply','Ответить',()=>{S.reply={n:m.from==='out'?S.user.name:chat().name,t:(txt?m.text:m.media?'Медиа':'Подарок').slice(0,80)};bar();$('#inp').focus()}],
@@ -356,7 +346,12 @@ function msgMenu(e,i){
 }
 function chatMenu(e){
  const c=chat();
- menu(e,[['xc','Очистить историю',clearChat],['block',c.blocked?'Разблокировать':'Заблокировать',toggleBlock],['phone','Позвонить',startCall],['trash','Удалить чат',delChat,1]],1)
+ menu(e,[
+  ['xc','Очистить историю',clearChat],
+  ['block',c.blocked?'Разблокировать':'Заблокировать',toggleBlock],
+  ['trash','Удалить чат',delChat,1],
+  ['image','Экспорт чата',exportChat]
+ ],1)
 }
 function menu(e,it,corner){
  e.stopPropagation();
@@ -375,38 +370,30 @@ function clearChat(){const c=chat();ask('Очистить историю?','Вс
 function delChat(){const c=chat();ask('Удалить чат?',`Переписка с «${esc(c.name)}» будет удалена.`,'Удалить',()=>{S.chats=S.chats.filter(x=>x!==c);delete S.msgs[c.id];S.contacts=S.contacts.filter(x=>x!==c.id);put('quick_contacts',S.contacts);save();closePeer();closeChat();toast('Чат удалён')})}
 function toggleBlock(){const c=chat();c.blocked=!c.blocked;save();bar();setSt();peerRest();toast(c.blocked?'Пользователь заблокирован':'Пользователь разблокирован')}
 function toggleMute(){const c=chat();c.muted=!c.muted;save();peerRest();toast(c.muted?'Звук выключен':'Звук включён')}
-function toggleContact(){const c=chat(),i=S.contacts.indexOf(c.id);i<0?S.contacts.push(c.id):S.contacts.splice(i,1);put('quick_contacts',S.contacts);peerRest();renderContacts();toast(i<0?'Добавлено в контакты':'Удалено из контактов')}
+function toggleContact(){const c=chat(),i=S.contacts.indexOf(c.id);i<0?S.contacts.push(c.id):S.contacts.splice(i,1);put('quick_contacts',S.contacts);peerRest();toast(i<0?'Добавлено в контакты':'Удалено из контактов')}
+
+/* ---------- ЭКСПОРТ ---------- */
+function exportChat(){
+ const c=chat();
+ const l=S.msgs[c.id]||[];
+ const data={chat_name:c.name,export_date:new Date().toISOString(),user:S.user.email,messages:l};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=`chat_${c.name}.json`;a.click();URL.revokeObjectURL(url);
+ $('#menu').classList.remove('open');
+ toast('Чат сохранен в файл');
+}
+
 function openPeer(){const c=chat();$('#pHero').innerHTML=av(c.name,104,c.status==='online'&&S.showOnline?'on':'')+`<b style="margin-top:2px">${esc(c.name)}</b><span>${status(c)}</span>`;peerRest();$('#peer').classList.add('open');$('#chat').classList.add('pushed')}
 function closePeer(){$('#peer').classList.remove('open');$('#chat').classList.remove('pushed')}
 function peerRest(){
  const c=chat();if(!c)return;const k=S.contacts.includes(c.id);
- $('#pRest').innerHTML=`<div class="acts"><button onclick="closePeer()">${ic('chat')}Написать</button><button onclick="toggleMute()">${ic(c.muted?'bellOff':'bell')}${c.muted?'Звук выкл':'Звук вкл'}</button><button onclick="startCall()">${ic('phone')}Звонок</button><button onclick="giftSheet()">${ic('gift')}Подарок</button><button onclick="toggleContact()">${ic(k?'userCheck':'userPlus')}${k?'В контактах':'Добавить'}</button></div><div class="grp"><button class="it dg" onclick="toggleBlock()">${ic('block')}${c.blocked?'Разблокировать':'Заблокировать'}</button><button class="it dg" onclick="delChat()">${ic('trash')}Удалить чат</button></div>`;
+ $('#pRest').innerHTML=`<div class="acts"><button onclick="closePeer()">${ic('chat')}Написать</button><button onclick="toggleMute()">${ic(c.muted?'bellOff':'bell')}${c.muted?'Звук выкл':'Звук вкл'}</button><button onclick="giftSheet()">${ic('gift')}Подарок</button><button onclick="toggleContact()">${ic(k?'userCheck':'userPlus')}${k?'В контактах':'Добавить'}</button></div><div class="grp"><button class="it dg" onclick="toggleBlock()">${ic('block')}${c.blocked?'Разблокировать':'Заблокировать'}</button><button class="it dg" onclick="delChat()">${ic('trash')}Удалить чат</button></div>`;
 }
 function giftSheet(){sheet(`<h2>Подарок для ${esc(chat().name)}</h2><div class="gifts">${['🎁','🌹','🍰','🎈','🧸','💎','🏆','🚀'].map(g=>`<button onclick="gift('${g}')">${g}</button>`).join('')}</div>`)}
 function gift(g){shut();if(chat().blocked)return toast('Пользователь заблокирован');closePeer();push({from:'out',text:'',gift:g});toast('Подарок отправлен')}
 function newChat(){sheet(`<h2>Новый чат</h2><label class="fld"><small>Имя собеседника</small><input id="nn" maxlength="30" placeholder="Например, Алиса"></label><button class="btn full" onclick="mkChat()">Создать чат</button>`)}
 function mkChat(){const n=$('#nn').value.trim();if(!n)return toast('Введите имя');const c={id:Date.now(),name:n,status:'recently'};S.chats.push(c);save();shut();tab('chats');renderChats();openChat(c.id)}
-
-/* ---------- звонок ---------- */
-let callTimer=null;
-function startCall(){
- const c=chat();if(!c)return;
- $('#callAv').textContent=(c.name[0]||'?').toUpperCase();
- $('#callAv').style.background=`hsl(${hue(c.name)} 50% 42%)`;
- $('#callName').textContent=c.name;
- $('#callStatus').textContent='Вызов...';
- $('#callScreen').classList.remove('hide');
- setTimeout(()=>{
-  if($('#callScreen').classList.contains('hide'))return;
-  let sec=0;
-  $('#callStatus').textContent='00:00';
-  callTimer=setInterval(()=>{
-   sec++;
-   $('#callStatus').textContent=`${Math.floor(sec/60).toString().padStart(2,'0')}:${(sec%60).toString().padStart(2,'0')}`;
-  },1000);
- },1800);
-}
-function endCall(){clearInterval(callTimer);$('#callScreen').classList.add('hide')}
 
 /* ---------- профиль ---------- */
 function me(){const u=S.user;$('#mav').innerHTML=uav(104);$('#mn').textContent=u.name;$('#mu').textContent=u.username||'@user';$('#mb').textContent=u.bio||'Пользователь Quick'}
